@@ -1,6 +1,5 @@
 
 import math
-
 from constants import (
     GameState, GRID_ROWS, GRID_COLS, TILE_SIZE, FPS,
     BOOST_DURATION, CAR_WIDTH, CAR_HEIGHT
@@ -212,11 +211,7 @@ class GameModel:
         La méthode construit la grille, place les blocs spéciaux,
         puis initialise les voitures des deux joueurs.
         """
-
-        # ==========================================================
         # 1. CONSTRUCTION DE LA GRILLE ET DU TRACÉ
-        # ==========================================================
-
         grid = []
 
         for row_idx in range(GRID_ROWS):
@@ -503,209 +498,121 @@ class GameModel:
         self,
         car: Car,
         previous_x: float,
-        previous_y: float
+        previous_y: float,
+        previous_angle: float
     ) -> None:
         """
-        Empêche une voiture de traverser les murs en briques.
+        Empêche une voiture de traverser un mur.
 
-        Calcule les quatre coins de la carrosserie orientée,
-        puis vérifie son déplacement par petites étapes.
-        En cas de collision, la voiture s'arrête à la dernière
-        position autorisée, sans être téléportée.
+        Parameters
+        ----------
+        car : Car
+            Voiture à vérifier après son déplacement.
+        previous_x : float
+            Position horizontale avant le déplacement.
+        previous_y : float
+            Position verticale avant le déplacement.
         """
         if self.circuit is None:
             return
 
-        # Dimensions de la voiture
-        demi_longueur = CAR_HEIGHT / 2
-        demi_largeur = CAR_WIDTH / 2
+        # Calculer la position de l'avant et de l'arrière
+        forward_x = math.cos(car.angle) * CAR_HEIGHT / 2
+        forward_y = -math.sin(car.angle) * CAR_HEIGHT / 2
 
-        # Axes de la voiture selon son orientation
-        avant_x = math.cos(car.angle)
-        avant_y = -math.sin(car.angle)
+        # Vérifier le centre, l'avant et l'arrière
+        points = [
+            (car.x, car.y),
+            (car.x + forward_x, car.y + forward_y),
+            (car.x - forward_x, car.y - forward_y)
+        ]
 
-        cote_x = math.sin(car.angle)
-        cote_y = math.cos(car.angle)
+        for x, y in points:
+            tile = self.circuit.get_tile_at_pixel(x, y)
 
-        def touche_un_mur(x: float, y: float) -> bool:
-            """Vérifie si la carrosserie touche un terrain solide."""
+            if tile is not None and tile.terrain.is_solid:
+                # Revenir à la position précédente et s'arrêter
+                # Restaurer la position et l'orientation
+                car.x = previous_x
+                car.y = previous_y
+                car.angle = previous_angle
 
-            # Calculer les quatre coins de la voiture tournée
-            coins_voiture = []
-
-            for sens_longueur in (-1, 1):
-                for sens_largeur in (-1, 1):
-                    coin_x = (
-                        x
-                        + sens_longueur * demi_longueur * avant_x
-                        + sens_largeur * demi_largeur * cote_x
-                    )
-                    coin_y = (
-                        y
-                        + sens_longueur * demi_longueur * avant_y
-                        + sens_largeur * demi_largeur * cote_y
-                    )
-                    coins_voiture.append((coin_x, coin_y))
-
-            # Déterminer les cases proches de la voiture
-            col_min = int(min(p[0] for p in coins_voiture) // TILE_SIZE)
-            col_max = int(max(p[0] for p in coins_voiture) // TILE_SIZE)
-            row_min = int(min(p[1] for p in coins_voiture) // TILE_SIZE)
-            row_max = int(max(p[1] for p in coins_voiture) // TILE_SIZE)
-
-            # Examiner les cases voisines
-            for row_idx in range(row_min, row_max + 1):
-                for col_idx in range(col_min, col_max + 1):
-
-                    tile = self.circuit.get_tile(col_idx, row_idx)
-
-                    if tile is None or not tile.terrain.is_solid:
-                        continue
-
-                    # Limites du mur
-                    gauche = col_idx * TILE_SIZE
-                    droite = gauche + TILE_SIZE
-                    haut = row_idx * TILE_SIZE
-                    bas = haut + TILE_SIZE
-
-                    coins_mur = [
-                        (gauche, haut),
-                        (droite, haut),
-                        (droite, bas),
-                        (gauche, bas),
-                    ]
-
-                    # Axes de projection des rectangles
-                    axes = [
-                        (1.0, 0.0),
-                        (0.0, 1.0),
-                        (avant_x, avant_y),
-                        (cote_x, cote_y),
-                    ]
-
-                    collision = True
-
-                    for axe_x, axe_y in axes:
-                        projections_voiture = [
-                            px * axe_x + py * axe_y
-                            for px, py in coins_voiture
-                        ]
-                        projections_mur = [
-                            px * axe_x + py * axe_y
-                            for px, py in coins_mur
-                        ]
-
-                        # Vérifier si les projections se séparent
-                        if (
-                            max(projections_voiture) <= min(projections_mur)
-                            or max(projections_mur) <= min(projections_voiture)
-                        ):
-                            collision = False
-                            break
-
-                    if collision:
-                        return True
-
-            return False
-        # Vérifier si la position précédente est déjà en collision
-        if touche_un_mur(previous_x, previous_y):
-
-            # Chercher progressivement une position libre à proximité
-            for distance in range(1, 2 * TILE_SIZE + 1):
-
-                # Essayer les quatre directions autour de la voiture
-                positions_possibles = [
-                    (previous_x + distance, previous_y),
-                    (previous_x - distance, previous_y),
-                    (previous_x, previous_y + distance),
-                    (previous_x, previous_y - distance),
-                ]
-
-                for x, y in positions_possibles:
-
-                    # Vérifier que la case existe et est praticable
-                    tile = self.circuit.get_tile_at_pixel(x, y)
-
-                    if (
-                        tile is None
-                        or tile.terrain.is_void
-                        or tile.terrain.is_solid
-                    ):
-                        continue
-
-                    # Vérifier que toute la carrosserie est dégagée
-                    if not touche_un_mur(x, y):
-
-                        # Replacer la voiture juste hors du mur
-                        car.x = x
-                        car.y = y
-
-                        # Annuler la vitesse après le dégagement
-                        car.vx = 0.0
-                        car.vy = 0.0
-
-                        return
-
-            # Si aucune position libre n'est trouvée,
-            # éviter de conserver le déplacement dangereux
-            car.x = previous_x
-            car.y = previous_y
-            car.vx = 0.0
-            car.vy = 0.0
-            return
-
-        # Destination calculée par Car.update()
-        destination_x = car.x
-        destination_y = car.y
-
-        dx = destination_x - previous_x
-        dy = destination_y - previous_y
-
-        # Découper le déplacement en étapes de 2 pixels
-        distance = math.hypot(dx, dy)
-        nombre_etapes = max(1, math.ceil(distance / 2.0))
-
-        derniere_position_x = previous_x
-        derniere_position_y = previous_y
-
-        for etape in range(1, nombre_etapes + 1):
-            progression = etape / nombre_etapes
-
-            position_x = previous_x + progression * dx
-            position_y = previous_y + progression * dy
-
-            # Arrêter la voiture dès le premier contact
-            if touche_un_mur(position_x, position_y):
-
-                # Revenir à la dernière position sans collision
-                car.x = derniere_position_x
-                car.y = derniere_position_y
-
-                # Annuler la vitesse
+                # Arrêter la voiture après le contact
                 car.vx = 0.0
                 car.vy = 0.0
                 return
 
-            # Conserver la dernière position autorisée
-            derniere_position_x = position_x
-            derniere_position_y = position_y
-
-    def check_car_void(self, car: Car, player: int) -> None:
+    def check_car_wall(
+        self,
+        car: Car,
+        previous_x: float,
+        previous_y: float,
+        previous_angle: float
+    ) -> None:
         """
-        Vérifie si une voiture est tombée dans une zone de vide.
+        Empêche une voiture de traverser un mur.
 
-        En cas de chute, la voiture réapparaît à son dernier
-        checkpoint validé, ou à son point de départ.
+        Parameters
+        ----------
+        car : Car
+            Voiture à vérifier après son déplacement.
+        previous_x : float
+            Position horizontale avant le déplacement.
+        previous_y : float
+            Position verticale avant le déplacement.
+        previous_angle : float
+            Orientation avant le déplacement.
         """
         if self.circuit is None:
             return
 
+        # Calculer la position de l'avant et de l'arrière
+        forward_x = math.cos(car.angle) * CAR_HEIGHT / 2
+        forward_y = -math.sin(car.angle) * CAR_HEIGHT / 2
+
+        # Vérifier le centre, l'avant et l'arrière
+        points = [
+            (car.x, car.y),
+            (car.x + forward_x, car.y + forward_y),
+            (car.x - forward_x, car.y - forward_y)
+        ]
+
+        for x, y in points:
+            tile = self.circuit.get_tile_at_pixel(x, y)
+
+            if tile is not None and tile.terrain.is_solid:
+                # Restaurer la position et l'orientation
+                car.x = previous_x
+                car.y = previous_y
+                car.angle = previous_angle
+
+                # Arrêter la voiture après le contact
+                car.vx = 0.0
+                car.vy = 0.0
+                return
+    def check_car_void(self, car: Car, player: int) -> None:
+        """
+        Vérifie si une voiture est tombée dans le vide.
+
+        Parameters
+        ----------
+        car : Car
+            Voiture à vérifier.
+        player : int
+            Numéro du joueur (1 ou 2).
+        """
+        if self.circuit is None:
+            return
+
+        # Récupérer le terrain sous la voiture
         tile = self.circuit.get_tile_at_pixel(car.x, car.y)
 
+        # Vérifier si la voiture est sortie du circuit
         if tile is None or tile.terrain.is_void:
             index = player - 1
             position = self.last_checkpoint_positions[index]
 
+            # Replacer la voiture au dernier checkpoint
             if position is not None:
                 car.respawn(position[0], position[1])
                 self.last_blocks[index] = None
@@ -714,36 +621,34 @@ class GameModel:
         """
         Met à jour les voitures pendant la course.
 
-        Gère les déplacements, les collisions avec les murs,
-        les chutes dans le vide et les blocs spéciaux.
+        Parameters
+        ----------
+        dt : float
+            Durée écoulée depuis la dernière mise à jour.
         """
         if self.state != GameState.RACING or self.circuit is None:
             return
 
-        # Mettre à jour les deux voitures
+        # Mettre à jour chaque voiture
         for car in self.cars:
 
-            # Conserver la position avant le déplacement
+            # Enregistrer la position et l'orientation précédentes
             previous_x = car.x
             previous_y = car.y
+            previous_angle = car.angle
 
             # Récupérer le terrain sous la voiture
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
 
-            # Déplacer la voiture uniquement sur un terrain praticable
-            # Vérifier que la voiture n'est pas dans le vide
+            # Déplacer la voiture si elle n'est pas dans le vide
             if tile is not None and not tile.terrain.is_void:
+                car.update(dt, tile.terrain)
 
-                # Déplacer la voiture si son centre est hors d'un mur
-                if not tile.terrain.is_solid:
-                    car.update(dt, tile.terrain)
+            # Vérifier les collisions avec les murs
+            self.check_car_wall(
+                car, previous_x, previous_y, previous_angle
+            )
 
-                # Vérifier les collisions même si la voiture
-                # est déjà coincée dans une case de mur
-                self.check_car_wall(car, previous_x, previous_y)
-
-            # Gérer les chutes
+            # Vérifier les chutes et les blocs spéciaux
             self.check_car_void(car, car.player)
-
-            # Vérifier checkpoints, boosts et ligne d'arrivée
             self.check_car_block(car, car.player)
