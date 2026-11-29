@@ -62,6 +62,7 @@ class GameView:
             return
         for index, car in enumerate(model.cars):
             self._draw_car(car, CAR_COLORS[index])
+        self._draw_race_info(model)
 
     def _draw_car(self, car: Car, color: tuple[int, int, int]) -> None:
         """Dessine une voiture tournée selon son angle.
@@ -119,3 +120,24 @@ class GameView:
             pygame.draw.rect(self.screen, border, rect, 2, border_radius=8)
             text = self.font.render(name, True, color)
             self.screen.blit(text, text.get_rect(center=rect.center))
+
+    def _draw_race_info(self, model: GameModel) -> None:
+        """Affiche les tours et les checkpoints des deux joueurs.
+
+        Parameters
+        ----------
+        model : GameModel
+            Modèle du jeu.
+        """
+        race = model.race
+        for i in range(2):
+            lap = min(race.laps[i] + 1, race.total_laps)
+            info = (f"J{i + 1}   Tour {lap}/{race.total_laps}"
+                    f"   Checkpoints {race.checkpoints[i]}"
+                    f"/{race.total_checkpoints}")
+            text = self.font.render(info, True, CAR_COLORS[i])
+            x = 20 + i * WINDOW_WIDTH // 2
+            rect = text.get_rect(topleft=(x, 16))
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect.inflate(16, 8),
+                             border_radius=6)
+            self.screen.blit(text, rect)
