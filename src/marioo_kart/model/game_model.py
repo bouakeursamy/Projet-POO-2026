@@ -1,25 +1,33 @@
+
 """État du jeu : circuits, voitures et règles de la course."""
 
 import math
 
 from constants import (
-    GameState, GRID_ROWS, GRID_COLS, TILE_SIZE, FPS,
-    BOOST_DURATION, CAR_HEIGHT
+    BOOST_DURATION,
+    CAR_HEIGHT,
+    FPS,
+    GRID_COLS,
+    GRID_ROWS,
+    TILE_SIZE,
+    GameState,
 )
-from model.car import Car
-from model.circuit import Circuit
-from model.road_tile import RoadTile
-from model.terrain import Road, Grass, Dirt, Ice, Void, Wall
-from model.checkpoint import Checkpoint
-from model.finish_line import FinishLine
-from model.start_block import StartBlock
 from model.boost import Boost
+from model.car import Car
+from model.checkpoint import Checkpoint
+from model.circuit import Circuit
+from model.finish_line import FinishLine
 from model.race import Race
+from model.road_tile import RoadTile
+from model.start_block import StartBlock
+from model.terrain import Dirt, Grass, Ice, Road, Void, Wall
 
 
 class GameModel:
+    """Gère les circuits, les voitures et les règles de la course."""
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """Initialise le jeu et les données des deux joueurs."""
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
         self.car: Car | None = None
@@ -43,7 +51,7 @@ class GameModel:
         self.selected_index: int = 0
 
     def load_circuit(self) -> None:
-        """Construit un circuit rectangulaire avec cinq terrains."""
+        """Construit le premier circuit et place ses blocs."""
         grid = []
 
         for row_idx in range(GRID_ROWS):
@@ -112,7 +120,7 @@ class GameModel:
         self.spawn_car()
 
     def load_second_circuit(self) -> None:
-        """Construit un deuxième circuit avec plusieurs virages."""
+        """Construit le deuxième circuit et place ses blocs."""
         grid = []
 
         for row_idx in range(GRID_ROWS):
@@ -195,15 +203,14 @@ class GameModel:
         self.spawn_car()
 
     def load_third_circuit(self) -> None:
-        """Construit le troisième circuit, « Le Serpent », bordé de murs."""
-        # tracé de la route
+        """Construit le troisième circuit, « Le Serpent »."""
+        # Construire le tracé de la route
         grid = []
 
         for row_idx in range(GRID_ROWS):
             row = []
 
             for col_idx in range(GRID_COLS):
-
                 # Définir les différentes sections de la route
                 top = 1 <= row_idx <= 2 and 1 <= col_idx <= 12
 
@@ -247,7 +254,7 @@ class GameModel:
                 else:
                     terrain = Wall()
 
-                # bordures et terrains particuliers
+                # Définir les bordures et les terrains particuliers
                 # Première ligne entièrement constituée de briques
                 if row_idx == 0:
                     terrain = Wall()
@@ -267,7 +274,7 @@ class GameModel:
                 elif row_idx in (9, 10) and 6 <= col_idx <= 10:
                     terrain = Dirt()
 
-                # obstacles et trous
+                # Ajouter les obstacles et les trous
                 # Trous à éviter pendant la course
                 if (row_idx, col_idx) in (
                     (2, 8),
@@ -288,7 +295,7 @@ class GameModel:
                 if row_idx == 8 and 5 <= col_idx <= 7:
                     terrain = Wall()
 
-                # derniers ajustements du tracé
+                # Ajuster les zones restantes du circuit
                 # Bande d'herbe à droite
                 if col_idx == 14 and 1 <= row_idx <= 7:
                     terrain = Grass()
@@ -307,7 +314,7 @@ class GameModel:
 
             grid.append(row)
 
-        # blocs spéciaux
+        # Placer les blocs de course
         # Checkpoint 1 : partie supérieure
         for row_idx in range(1, 3):
             grid[row_idx][7].block = Checkpoint(1)
@@ -328,23 +335,27 @@ class GameModel:
         for row_idx in range(1, 3):
             grid[row_idx][4].block = FinishLine()
 
-        # Départs des joueurs
+        # Positions de départ
         grid[1][2].block = StartBlock(1)
         grid[2][2].block = StartBlock(2)
 
-        # Trois boosts
+        # Boosts
         grid[2][6].block = Boost()
         grid[5][11].block = Boost()
         grid[10][10].block = Boost()
 
-        self.circuit = Circuit(
-            grid=grid,
-            name="Circuit 3"
-        )
+        self.circuit = Circuit(grid=grid, name="Circuit 3")
         self.spawn_car()
 
     def start_race(self, circuit_index: int) -> None:
-        """Sélectionne un circuit et démarre une nouvelle course."""
+        """
+        Sélectionne un circuit et démarre une nouvelle course.
+
+        Parameters
+        ----------
+        circuit_index : int
+            Indice du circuit choisi dans le menu (0, 1 ou 2).
+        """
         self.selected_index = circuit_index
 
         if circuit_index == 0:
@@ -364,8 +375,7 @@ class GameModel:
         self.state = GameState.RACING
 
     def spawn_car(self) -> None:
-        """Crée les deux voitures sur leurs blocs de départ."""
-
+        """Place les voitures sur les blocs de départ du circuit."""
         # Vérifier qu'un circuit est chargé
         if self.circuit is None:
             return
@@ -401,7 +411,16 @@ class GameModel:
         self.car = self.cars[0]
 
     def check_car_block(self, car: Car, player: int) -> None:
-        """Détecte l'entrée sur un checkpoint ou l'arrivée."""
+        """
+        Applique l'effet du bloc sous la voiture.
+
+        Parameters
+        ----------
+        car : Car
+            Voiture à vérifier.
+        player : int
+            Numéro du joueur (1 ou 2).
+        """
         if self.circuit is None:
             return
 
@@ -425,7 +444,7 @@ class GameModel:
         self.last_blocks[index] = block_id
 
         if isinstance(block, Checkpoint):
-            # Sauvegarder le nombre de checkpoints validés
+            # Conserver le nombre de checkpoints déjà validés
             previous_count = self.race.checkpoints[index]
 
             # Vérifier si le checkpoint est dans le bon ordre
@@ -507,7 +526,7 @@ class GameModel:
         if self.circuit is None:
             return
 
-        # Récupérer le terrain sous la voiture
+        # Trouver la case sous la voiture
         tile = self.circuit.get_tile_at_pixel(car.x, car.y)
 
         # Vérifier si la voiture est sortie du circuit
@@ -534,13 +553,12 @@ class GameModel:
 
         # Mettre à jour chaque voiture
         for car in self.cars:
-
             # Enregistrer la position et l'orientation précédentes
             previous_x = car.x
             previous_y = car.y
             previous_angle = car.angle
 
-            # Récupérer le terrain sous la voiture
+            # Trouver la case sous la voiture
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
 
             # Déplacer la voiture si elle n'est pas dans le vide

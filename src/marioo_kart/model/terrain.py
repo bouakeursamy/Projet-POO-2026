@@ -1,13 +1,34 @@
+
 """Définit les différents types de terrains du circuit."""
 
 
 class Terrain:
     """Représente un terrain et ses propriétés physiques."""
 
-    def __init__(self, name: str, color: tuple[int, int, int],
-                 traction: float, drift_threshold: float,
-                 drift_friction: float) -> None:
-        """Initialise les propriétés du terrain."""
+    def __init__(
+        self,
+        name: str,
+        color: tuple[int, int, int],
+        traction: float,
+        drift_threshold: float,
+        drift_friction: float
+    ) -> None:
+        """
+        Initialise les propriétés physiques et visuelles du terrain.
+
+        Parameters
+        ----------
+        name : str
+            Nom du terrain.
+        color : tuple[int, int, int]
+            Couleur du terrain au format RGB.
+        traction : float
+            Coefficient utilisé pour l'accélération et le freinage.
+        drift_threshold : float
+            Seuil de déclenchement du dérapage.
+        drift_friction : float
+            Frottement appliqué pendant le dérapage.
+        """
         self.name = name
         self.color = color
         self.traction = traction
@@ -18,7 +39,7 @@ class Terrain:
 
 
 class Ice(Terrain):
-    """Représente la glace, un terrain à faible adhérence."""
+    """Représente la glace, un terrain très glissant."""
 
     def __init__(self) -> None:
         """Initialise les propriétés de la glace."""
@@ -42,7 +63,7 @@ class Grass(Terrain):
 
 
 class Dirt(Terrain):
-    """Représente la terre, un terrain à adhérence moyenne."""
+    """Représente la terre, un terrain à faible adhérence."""
 
     def __init__(self) -> None:
         """Initialise les propriétés de la terre."""
@@ -50,7 +71,7 @@ class Dirt(Terrain):
 
 
 class Void(Terrain):
-    """Représente une zone vide où la voiture ne peut pas rouler."""
+    """Représente une zone vide qui provoque une réapparition."""
 
     def __init__(self) -> None:
         """Initialise les propriétés du vide."""
@@ -59,7 +80,7 @@ class Void(Terrain):
 
 
 class Wall(Terrain):
-    """Mur infranchissable : la voiture s'arrête contre lui."""
+    """Représente un mur infranchissable."""
 
     def __init__(self) -> None:
         """Initialise les propriétés du mur."""
