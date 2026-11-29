@@ -1,8 +1,10 @@
+"""État du jeu : circuits, voitures et règles de la course."""
 
 import math
+
 from constants import (
     GameState, GRID_ROWS, GRID_COLS, TILE_SIZE, FPS,
-    BOOST_DURATION, CAR_WIDTH, CAR_HEIGHT
+    BOOST_DURATION, CAR_HEIGHT
 )
 from model.car import Car
 from model.circuit import Circuit
@@ -193,25 +195,8 @@ class GameModel:
         self.spawn_car()
 
     def load_third_circuit(self) -> None:
-        """
-        Construit le troisième circuit du jeu : Le Serpent.
-
-        Ce circuit propose un niveau de difficulté plus élevé grâce
-        à plusieurs virages serrés et à des obstacles variés.
-
-        Il comprend :
-        - Une route avec plusieurs changements de direction.
-        - Des murs en briques délimitant les zones infranchissables.
-        - Des zones de glace et de terre modifiant l'adhérence.
-        - Des zones de vide représentant des dangers.
-        - Quatre checkpoints à franchir dans l'ordre.
-        - Une ligne d'arrivée et deux positions de départ.
-        - Trois boosts permettant d'accélérer temporairement.
-
-        La méthode construit la grille, place les blocs spéciaux,
-        puis initialise les voitures des deux joueurs.
-        """
-        # 1. CONSTRUCTION DE LA GRILLE ET DU TRACÉ
+        """Construit le troisième circuit, « Le Serpent », bordé de murs."""
+        # tracé de la route
         grid = []
 
         for row_idx in range(GRID_ROWS):
@@ -262,10 +247,7 @@ class GameModel:
                 else:
                     terrain = Wall()
 
-                # ==================================================
-                # 2. BORDURES ET TERRAINS PARTICULIERS
-                # ==================================================
-
+                # bordures et terrains particuliers
                 # Première ligne entièrement constituée de briques
                 if row_idx == 0:
                     terrain = Wall()
@@ -285,10 +267,7 @@ class GameModel:
                 elif row_idx in (9, 10) and 6 <= col_idx <= 10:
                     terrain = Dirt()
 
-                # ==================================================
-                # 3. OBSTACLES ET ZONES DANGEREUSES
-                # ==================================================
-
+                # obstacles et trous
                 # Trous à éviter pendant la course
                 if (row_idx, col_idx) in (
                     (2, 8),
@@ -309,10 +288,7 @@ class GameModel:
                 if row_idx == 8 and 5 <= col_idx <= 7:
                     terrain = Wall()
 
-                # ==================================================
-                # 4. PERSONNALISATION DU CIRCUIT
-                # ==================================================
-
+                # derniers ajustements du tracé
                 # Bande d'herbe à droite
                 if col_idx == 14 and 1 <= row_idx <= 7:
                     terrain = Grass()
@@ -331,10 +307,7 @@ class GameModel:
 
             grid.append(row)
 
-        # ==========================================================
-        # 5. PLACEMENT DES BLOCS SPÉCIAUX
-        # ==========================================================
-
+        # blocs spéciaux
         # Checkpoint 1 : partie supérieure
         for row_idx in range(1, 3):
             grid[row_idx][7].block = Checkpoint(1)
@@ -364,10 +337,6 @@ class GameModel:
         grid[5][11].block = Boost()
         grid[10][10].block = Boost()
 
-        # ==========================================================
-        # 6. INITIALISATION DU CIRCUIT ET DES VOITURES
-        # ==========================================================
-
         self.circuit = Circuit(
             grid=grid,
             name="Circuit 3"
@@ -395,26 +364,7 @@ class GameModel:
         self.state = GameState.RACING
 
     def spawn_car(self) -> None:
-        """
-        Crée les deux voitures sur leurs positions de départ.
-
-        Cette méthode recherche les blocs StartBlock des joueurs
-        1 et 2 dans la grille du circuit sélectionné.
-
-        Pour chaque joueur, elle calcule le centre de sa case de
-        départ, crée un objet Car et mémorise sa position initiale
-        pour permettre une réapparition en cas de chute.
-
-        Les voitures sont rangées dans self.cars :
-        - Indice 0 : voiture du joueur 1.
-        - Indice 1 : voiture du joueur 2.
-
-        Retour
-        ------
-        None
-            Les voitures et leurs positions de départ sont
-            enregistrées directement dans le modèle.
-        """
+        """Crée les deux voitures sur leurs blocs de départ."""
 
         # Vérifier qu'un circuit est chargé
         if self.circuit is None:
@@ -512,54 +462,6 @@ class GameModel:
             Position horizontale avant le déplacement.
         previous_y : float
             Position verticale avant le déplacement.
-        """
-        if self.circuit is None:
-            return
-
-        # Calculer la position de l'avant et de l'arrière
-        forward_x = math.cos(car.angle) * CAR_HEIGHT / 2
-        forward_y = -math.sin(car.angle) * CAR_HEIGHT / 2
-
-        # Vérifier le centre, l'avant et l'arrière
-        points = [
-            (car.x, car.y),
-            (car.x + forward_x, car.y + forward_y),
-            (car.x - forward_x, car.y - forward_y)
-        ]
-
-        for x, y in points:
-            tile = self.circuit.get_tile_at_pixel(x, y)
-
-            if tile is not None and tile.terrain.is_solid:
-                # Revenir à la position précédente et s'arrêter
-                # Restaurer la position et l'orientation
-                car.x = previous_x
-                car.y = previous_y
-                car.angle = previous_angle
-
-                # Arrêter la voiture après le contact
-                car.vx = 0.0
-                car.vy = 0.0
-                return
-
-    def check_car_wall(
-        self,
-        car: Car,
-        previous_x: float,
-        previous_y: float,
-        previous_angle: float
-    ) -> None:
-        """
-        Empêche une voiture de traverser un mur.
-
-        Parameters
-        ----------
-        car : Car
-            Voiture à vérifier après son déplacement.
-        previous_x : float
-            Position horizontale avant le déplacement.
-        previous_y : float
-            Position verticale avant le déplacement.
         previous_angle : float
             Orientation avant le déplacement.
         """
@@ -590,6 +492,7 @@ class GameModel:
                 car.vx = 0.0
                 car.vy = 0.0
                 return
+
     def check_car_void(self, car: Car, player: int) -> None:
         """
         Vérifie si une voiture est tombée dans le vide.
