@@ -20,19 +20,28 @@ class GameView:
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
             self._draw_menu(model)
+        elif model.state == GameState.SELECTION:
+            self._draw_selection(model)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
+        """Dessine le menu principal : le titre et les deux choix.
+
+        Parameters
+        ----------
+        model : GameModel
+            Modèle du jeu.
+        """
         cx = WINDOW_WIDTH // 2
 
         title_surf = self.font.render(
             "Jeu de course 2D", True, COLOR_ACCENT)
         self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
 
-        options = [("JOUER (Enter)", GameState.RACING),
-                   ("QUITTER (Escape)", None)]
+        options = [("JOUER (Entrée)", GameState.SELECTION),
+                   ("QUITTER (Échap)", None)]
         for i, (label, _) in enumerate(options):
             y = 320 + i * 80
             rect = pygame.Rect(cx - 140, y - 25, 280, 50)
@@ -89,4 +98,24 @@ class GameView:
             label = label + str(tile.block.number)
         text = self.font.render(label, True, COLOR_BLOCK_TEXT)
         self.screen.blit(text, text.get_rect(center=rect.center))
-        
+
+    def _draw_selection(self, model: GameModel) -> None:
+        """Dessine la liste des circuits, le circuit choisi en surbrillance.
+
+        Parameters
+        ----------
+        model : GameModel
+            Modèle du jeu.
+        """
+        cx = WINDOW_WIDTH // 2
+        title = self.font.render("Choisis un circuit", True, COLOR_ACCENT)
+        self.screen.blit(title, title.get_rect(center=(cx, 120)))
+        for i, name in enumerate(model.circuit_names):
+            selected = i == model.selected_index
+            color = COLOR_ACCENT if selected else COLOR_TEXT
+            border = COLOR_ACCENT if selected else COLOR_PANEL_BORDER
+            rect = pygame.Rect(cx - 160, 220 + i * 80, 320, 50)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen, border, rect, 2, border_radius=8)
+            text = self.font.render(name, True, color)
+            self.screen.blit(text, text.get_rect(center=rect.center))
