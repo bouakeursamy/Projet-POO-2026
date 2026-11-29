@@ -57,8 +57,6 @@ class RoadTile:
                             (x, (line + 1) * brick_height), 2
                         )
 
-        pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 2)
-
         # Vérifier si cette case contient un boost
         if isinstance(self.block, Boost):
 
