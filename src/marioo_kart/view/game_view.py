@@ -15,6 +15,7 @@ class GameView:
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
+        self.big_font = pygame.font.SysFont("Arial", 110, bold=True)
 
     def draw(self, model: GameModel) -> None:
         self.screen.fill(COLOR_BG)
@@ -65,6 +66,9 @@ class GameView:
         for index, car in enumerate(model.cars):
             self._draw_car(car, CAR_COLORS[index])
         self._draw_race_info(model)
+        bottom = (WINDOW_WIDTH // 2, WINDOW_HEIGHT - 30)
+        self._draw_timer(model, "Temps", bottom)
+        self._draw_countdown(model)
 
     def _draw_car(self, car: Car, color: tuple[int, int, int]) -> None:
         """Dessine une voiture tournée selon son angle.
@@ -157,6 +161,51 @@ class GameView:
         title = self.font.render(f"Le joueur {winner} a gagné !", True,
                                  CAR_COLORS[winner - 1])
         self.screen.blit(title, title.get_rect(center=(cx, 300)))
+        self._draw_timer(model, "Temps de la course", (cx, 350))
         hint = self.font.render("Entrée ou Échap : retour au menu", True,
                                 COLOR_TEXT)
         self.screen.blit(hint, hint.get_rect(center=(cx, 400)))
+
+    def _draw_timer(self, model: GameModel, label: str,
+                    center: tuple[int, int]) -> None:
+        """Affiche le chronomètre de la course.
+
+        Parameters
+        ----------
+        model : GameModel
+            Modèle du jeu.
+        label : str
+            Texte écrit avant le temps.
+        center : tuple[int, int]
+            Centre du texte à l'écran, en pixels.
+        """
+        hundredths = int(model.race.elapsed_time * 100)
+        minutes = hundredths // 6000
+        secs = hundredths // 100 % 60
+        cents = hundredths % 100
+        chrono = f"{minutes:02d}:{secs:02d}.{cents:02d}"
+        text = self.font.render(f"{label} : {chrono}", True, COLOR_TEXT)
+        rect = text.get_rect(center=center)
+        pygame.draw.rect(self.screen, COLOR_PANEL, rect.inflate(16, 8),
+                         border_radius=6)
+        self.screen.blit(text, rect)
+
+    def _draw_countdown(self, model: GameModel) -> None:
+        """Affiche 3, 2, 1 puis GO au centre de l'écran avant le départ.
+
+        Parameters
+        ----------
+        model : GameModel
+            Modèle du jeu.
+        """
+        if model.countdown > 0:
+            label = str(math.ceil(model.countdown))
+        elif model.go_time > 0:
+            label = "GO"
+        else:
+            return
+        center = (WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2)
+        pygame.draw.circle(self.screen, COLOR_PANEL, center, 100)
+        pygame.draw.circle(self.screen, COLOR_ACCENT, center, 100, 6)
+        text = self.big_font.render(label, True, COLOR_ACCENT)
+        self.screen.blit(text, text.get_rect(center=center))
