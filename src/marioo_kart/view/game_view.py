@@ -24,6 +24,8 @@ class GameView:
             self._draw_selection(model)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+        elif model.state == GameState.FINISHED:
+            self._draw_finished(model)
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
@@ -141,3 +143,20 @@ class GameView:
             pygame.draw.rect(self.screen, COLOR_PANEL, rect.inflate(16, 8),
                              border_radius=6)
             self.screen.blit(text, rect)
+
+    def _draw_finished(self, model: GameModel) -> None:
+        """Dessine l'écran de fin : le gagnant et le retour au menu.
+
+        Parameters
+        ----------
+        model : GameModel
+            Modèle du jeu.
+        """
+        cx = WINDOW_WIDTH // 2
+        winner = model.race.winner
+        title = self.font.render(f"Le joueur {winner} a gagné !", True,
+                                 CAR_COLORS[winner - 1])
+        self.screen.blit(title, title.get_rect(center=(cx, 300)))
+        hint = self.font.render("Entrée ou Échap : retour au menu", True,
+                                COLOR_TEXT)
+        self.screen.blit(hint, hint.get_rect(center=(cx, 400)))
