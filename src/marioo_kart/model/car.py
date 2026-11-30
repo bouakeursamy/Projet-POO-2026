@@ -75,7 +75,7 @@ class Car:
         """Active le boost de la voiture pendant BOOST_DURATION secondes."""
         self.boost_time = BOOST_DURATION
 
-    def respawn(self, x: float, y: float) -> None:
+    def respawn(self, x: float, y: float, angle: float) -> None:
         """Replace la voiture à l'arrêt, par exemple après une chute.
 
         Parameters
@@ -84,9 +84,12 @@ class Car:
             Nouvelle position en x, en pixels.
         y : float
             Nouvelle position en y, en pixels.
+        angle : float
+            Nouvelle orientation, en radians.
         """
         self.x = x
         self.y = y
+        self.angle = angle
         self.vx = 0.0
         self.vy = 0.0
         # on efface aussi tout ce qui pourrait relancer la voiture

@@ -44,6 +44,9 @@ class GameModel:
         self.last_checkpoint_positions: list[
             tuple[float, float] | None
         ] = [None, None]
+        # Angle de chaque voiture quand elle a validé ce checkpoint :
+        # elle roulait alors dans le bon sens du circuit
+        self.last_checkpoint_angles: list[float] = [0.0, 0.0]
 
         self.circuit_names: list[str] = [
             "Circuit 1",
@@ -388,6 +391,7 @@ class GameModel:
         # Réinitialiser les voitures et leurs positions de départ
         self.cars = []
         self.last_checkpoint_positions = [None, None]
+        self.last_checkpoint_angles = [0.0, 0.0]
 
         # Créer les voitures des deux joueurs
         for player in (1, 2):
@@ -461,6 +465,7 @@ class GameModel:
                     (tile.col + 0.5) * TILE_SIZE,
                     (tile.row + 0.5) * TILE_SIZE
                 )
+                self.last_checkpoint_angles[index] = car.angle
 
         elif isinstance(block, FinishLine):
             self.race.pass_finish_line(player)
@@ -538,13 +543,13 @@ class GameModel:
         if tile is None or tile.terrain.is_void:
             index = player - 1
             position = self.last_checkpoint_positions[index]
+            angle = self.last_checkpoint_angles[index]
 
-            # Replacer la voiture au dernier checkpoint
+            # Replacer la voiture au dernier checkpoint, dans le bon sens
             if position is not None:
-                car.respawn(position[0], position[1])
+                car.respawn(position[0], position[1], angle)
                 self.last_blocks[index] = None
 
-    
     def update(self, dt: float = 1 / FPS) -> None:
         """
         Met à jour le compte à rebours et les voitures.

@@ -1,4 +1,3 @@
-
 class Race:
     """Gère les tours, les checkpoints et le vainqueur."""
 
