@@ -32,7 +32,9 @@ class GameModel:
         self.circuit: Circuit | None = None
         self.car: Car | None = None
         self.race: Race = Race()
-
+        # Compte à rebours avant le départ
+        self.countdown = 3.0
+        self.go_time = 0.0
         # Liste des voitures participant à la course
         # L'indice 0 correspond au joueur 1 et l'indice 1 au joueur 2
         self.cars: list[Car] = []
@@ -371,6 +373,9 @@ class GameModel:
             raise ValueError("Indice de circuit invalide")
 
         self.race = Race()
+        # Réinitialiser le compte à rebours à chaque course
+        self.countdown = 3.0
+        self.go_time = 0.0
         self.last_blocks = [None, None]
         self.state = GameState.RACING
 
@@ -539,29 +544,43 @@ class GameModel:
                 car.respawn(position[0], position[1])
                 self.last_blocks[index] = None
 
+    
     def update(self, dt: float = 1 / FPS) -> None:
         """
-        Met à jour les voitures pendant la course.
+        Met à jour le compte à rebours et les voitures.
 
         Parameters
         ----------
         dt : float
-            Durée écoulée depuis la dernière mise à jour.
+            Temps écoulé depuis la dernière mise à jour.
         """
         if self.state != GameState.RACING or self.circuit is None:
             return
 
+        # Attendre la fin du compte à rebours
+        if self.countdown > 0:
+            self.countdown = max(0.0, self.countdown - dt)
+
+            if self.countdown == 0:
+                self.go_time = 0.7
+
+            return
+
+        # Afficher GO pendant un court instant
+        if self.go_time > 0:
+            self.go_time = max(0.0, self.go_time - dt)
+
+        # Démarrer le chronomètre après le compte à rebours
+        self.race.update(dt)
+
         # Mettre à jour chaque voiture
         for car in self.cars:
-            # Enregistrer la position et l'orientation précédentes
             previous_x = car.x
             previous_y = car.y
             previous_angle = car.angle
 
-            # Trouver la case sous la voiture
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
 
-            # Déplacer la voiture si elle n'est pas dans le vide
             if tile is not None and not tile.terrain.is_void:
                 car.update(dt, tile.terrain)
 
@@ -570,6 +589,6 @@ class GameModel:
                 car, previous_x, previous_y, previous_angle
             )
 
-            # Vérifier les chutes et les blocs spéciaux
+            # Vérifier les chutes et les blocs
             self.check_car_void(car, car.player)
             self.check_car_block(car, car.player)
