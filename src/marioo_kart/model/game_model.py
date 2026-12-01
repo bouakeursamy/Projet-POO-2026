@@ -125,13 +125,14 @@ class GameModel:
         self.spawn_car()
 
     def load_second_circuit(self) -> None:
-        """Construit le deuxième circuit et place ses blocs."""
+        """Construit le deuxième circuit avec plusieurs virages."""
         grid = []
 
         for row_idx in range(GRID_ROWS):
             row = []
 
             for col_idx in range(GRID_COLS):
+                # Définir les différentes parties de la route
                 top = 1 <= row_idx <= 3 and 1 <= col_idx <= 10
                 left = 1 <= row_idx <= 7 and 1 <= col_idx <= 3
                 middle_left = 5 <= row_idx <= 7 and 1 <= col_idx <= 6
@@ -141,6 +142,7 @@ class GameModel:
                 middle = 4 <= row_idx <= 6 and 8 <= col_idx <= 14
                 upper = 1 <= row_idx <= 6 and 8 <= col_idx <= 10
 
+                # Placer la route sur le tracé
                 if (
                     top or left or middle_left or inner
                     or bottom or right or middle or upper
@@ -149,23 +151,37 @@ class GameModel:
                 else:
                     terrain = Grass()
 
-                # Terrains particuliers
+                # Ajouter la glace avant le premier checkpoint
                 if 1 <= row_idx <= 3 and 5 <= col_idx <= 7:
                     terrain = Ice()
-                elif 8 <= row_idx <= 10 and 8 <= col_idx <= 10:
+
+                # Ajouter une deuxième zone de glace avant C4
+                if row_idx == 4 and 1 <= col_idx <= 3:
+                    terrain = Ice()
+
+                # Ajouter la terre autour du troisième checkpoint
+                if 8 <= row_idx <= 10 and 8 <= col_idx <= 10:
                     terrain = Dirt()
-                elif row_idx in (0, 11) or col_idx in (0, 15):
+
+                # Mettre du vide sur les bordures du circuit
+                if row_idx in (0, GRID_ROWS - 1):
                     terrain = Void()
 
-                # Trois cases de vide au centre du circuit
+                if col_idx in (0, GRID_COLS - 1):
+                    terrain = Void()
+
+                # Créer une zone d'herbe au centre
+                if 5 <= row_idx <= 6 and 4 <= col_idx <= 6:
+                    terrain = Grass()
+
+                # Ajouter les trous sur la partie inférieure droite
                 if row_idx == 7 and 9 <= col_idx <= 11:
                     terrain = Void()
 
-                # Trou sur la route du bas
                 if row_idx == 8 and col_idx == 11:
                     terrain = Void()
 
-                # Murs sur le contour intérieur de la zone d'herbe
+                # Ajouter les murs autour de la zone centrale
                 if row_idx == 4 and 4 <= col_idx <= 7:
                     terrain = Wall()
 
@@ -175,20 +191,25 @@ class GameModel:
                 if row_idx == 7 and col_idx == 8:
                     terrain = Wall()
 
-                row.append(RoadTile(col_idx, row_idx, terrain))
+                # Ajouter la case à la grille
+                tile = RoadTile(col_idx, row_idx, terrain)
+                row.append(tile)
 
             grid.append(row)
 
-        # Checkpoints
+        # Checkpoint 1 : partie supérieure
         for row_idx in range(1, 4):
             grid[row_idx][8].block = Checkpoint(1)
 
+        # Checkpoint 2 : partie droite
         for col_idx in range(12, 15):
             grid[6][col_idx].block = Checkpoint(2)
 
+        # Checkpoint 3 : partie inférieure
         for row_idx in range(8, 11):
             grid[row_idx][8].block = Checkpoint(3)
 
+        # Checkpoint 4 : partie gauche
         for col_idx in range(1, 4):
             grid[5][col_idx].block = Checkpoint(4)
 
@@ -196,16 +217,18 @@ class GameModel:
         for row_idx in range(1, 4):
             grid[row_idx][4].block = FinishLine()
 
-        # Départs
+        # Positions de départ des deux joueurs
         grid[2][2].block = StartBlock(1)
         grid[3][2].block = StartBlock(2)
 
-        # Boosts
+        # Placer les boosts
         grid[2][7].block = Boost()
         grid[9][13].block = Boost()
 
+        # Charger le deuxième circuit
         self.circuit = Circuit(grid=grid, name="Circuit 2")
         self.spawn_car()
+
 
     def load_third_circuit(self) -> None:
         """Construit le troisième circuit, « Le Serpent »."""
@@ -271,8 +294,8 @@ class GameModel:
                 ):
                     terrain = Void()
 
-                # Zone de glace sur la partie supérieure
-                elif row_idx == 1 and 5 <= col_idx <= 9:
+                # Zone de glace
+                #elif 5 <= row_idx <= 6 and 1 <= col_idx <= 3:
                     terrain = Ice()
 
                 # Zone de terre sur la partie inférieure
@@ -300,14 +323,23 @@ class GameModel:
                 if row_idx == 8 and 5 <= col_idx <= 7:
                     terrain = Wall()
 
+                # Remplacer le mur par de la route pour élargir le passage
+                if row_idx == 8 and col_idx == 7:
+                    terrain = Road()
+
                 # Ajuster les zones restantes du circuit
-                # Bande d'herbe à droite
+                #Bande d'herbe à droite
                 if col_idx == 14 and 1 <= row_idx <= 7:
                     terrain = Grass()
+
+                # Prolonger le mur à droite de l'herbe
+                if row_idx == 6 and col_idx == 15:
+                    terrain = Wall()
 
                 # Mur remplaçant l'ancien trou dans la terre
                 if row_idx == 9 and col_idx == 7:
                     terrain = Wall()
+
 
                 # Murs sur une partie de la dernière ligne
                 if row_idx == 11 and 6 <= col_idx <= 10:
@@ -329,7 +361,7 @@ class GameModel:
             grid[3][col_idx].block = Checkpoint(2)
 
         # Checkpoint 3 : partie inférieure
-        for row_idx in range(7, 9):
+        for row_idx in range(7, 11):
             grid[row_idx][11].block = Checkpoint(3)
 
         # Checkpoint 4 : retour à gauche
