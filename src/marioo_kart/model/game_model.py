@@ -595,7 +595,30 @@ class GameModel:
                 car.vx = 0.0
                 car.vy = 0.0
                 return
+                
+    def respawn_at_checkpoint(self, player: int) -> None:
+        """Replace un joueur à son dernier checkpoint validé."""
 
+        if self.state != GameState.RACING or self.circuit is None:
+            return
+
+        if player < 1 or player > len(self.cars):
+            return
+
+        index = player - 1
+
+        position = self.last_checkpoint_positions[index]
+        angle = self.last_checkpoint_angles[index]
+
+        if position is None:
+            return
+
+        car = self.cars[index]
+
+        car.respawn(position[0], position[1], angle)
+
+        self.last_blocks[index] = None
+    
     def check_car_void(self, car: Car, player: int) -> None:
         """
         Vérifie si une voiture est tombée dans le vide.
