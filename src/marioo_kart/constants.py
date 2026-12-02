@@ -24,6 +24,7 @@ CAR_HEIGHT = 40
 class GameState:
     MENU = "menu"
     SELECTION = "selection"
+    CAR_SELECTION = "car_selection"
     RACING = "racing"
     FINISHED = "finished"
 
@@ -36,3 +37,5 @@ COLOR_PANEL = (30, 30, 50)
 COLOR_PANEL_BORDER = (60, 60, 100)
 CAR_COLORS = [(225, 55, 55), (60, 120, 235)]
 COLOR_BLOCK_TEXT = (0, 0, 0)
+COLOR_CAR_WINDOW = (30, 30, 40)
+COLOR_CAR_STRIPE = (245, 245, 245)

@@ -13,7 +13,7 @@ from constants import (
     GameState,
 )
 from model.boost import Boost
-from model.car import Car
+from model.car import AgileCar, Car, SportCar
 from model.checkpoint import Checkpoint
 from model.circuit import Circuit
 from model.finish_line import FinishLine
@@ -54,6 +54,10 @@ class GameModel:
             "Circuit 3"
         ]
         self.selected_index: int = 0
+        # Modèle de voiture choisi par chaque joueur, indice dans
+        # car_model_names (0 : équilibrée, 1 : rapide, 2 : agile)
+        self.car_model_names: list[str] = ["Équilibrée", "Rapide", "Agile"]
+        self.car_choices: list[int] = [0, 0]
 
     def load_circuit(self) -> None:
         """Construit le premier circuit et place ses blocs."""
@@ -445,11 +449,49 @@ class GameModel:
             x = (start_tile.col + 0.5) * TILE_SIZE
             y = (start_tile.row + 0.5) * TILE_SIZE
 
-            self.cars.append(Car(player, x, y))
+            self.cars.append(self.create_car(player, x, y))
             self.last_checkpoint_positions[player - 1] = (x, y)
 
         # Référence conservée pour le contrôleur et la vue
         self.car = self.cars[0]
+
+    def change_car_choice(self, player: int, step: int) -> None:
+        """Passe au modèle de voiture suivant ou précédent d'un joueur.
+
+        Parameters
+        ----------
+        player : int
+            Numéro du joueur (1 ou 2).
+        step : int
+            1 pour le modèle suivant, -1 pour le précédent.
+        """
+        index = player - 1
+        count = len(self.car_model_names)
+        self.car_choices[index] = (self.car_choices[index] + step) % count
+
+    def create_car(self, player: int, x: float, y: float) -> Car:
+        """Crée la voiture du modèle choisi par le joueur.
+
+        Parameters
+        ----------
+        player : int
+            Numéro du joueur (1 ou 2).
+        x : float
+            Position de départ en x, en pixels.
+        y : float
+            Position de départ en y, en pixels.
+
+        Returns
+        -------
+        Car
+            La voiture du modèle choisi.
+        """
+        choice = self.car_choices[player - 1]
+        if choice == 1:
+            return SportCar(player, x, y)
+        if choice == 2:
+            return AgileCar(player, x, y)
+        return Car(player, x, y)
 
     def check_car_block(self, car: Car, player: int) -> None:
         """

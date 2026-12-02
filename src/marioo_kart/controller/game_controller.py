@@ -44,6 +44,8 @@ class GameController:
             self.handle_menu_key(key)
         elif state == GameState.SELECTION:
             self.handle_selection_key(key)
+        elif state == GameState.CAR_SELECTION:
+            self.handle_car_selection_key(key)
         elif state == GameState.RACING:
             self.handle_racing_key(key)
         elif state == GameState.FINISHED:
@@ -79,9 +81,31 @@ class GameController:
         elif key == pygame.K_DOWN:
             self.model.selected_index = (index + 1) % count
         elif key == pygame.K_RETURN:
-            self.model.start_race(index)
+            self.model.state = GameState.CAR_SELECTION
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
+
+    def handle_car_selection_key(self, key: int) -> None:
+        """
+        Gère les touches de l'écran de choix des voitures.
+
+        Parameters
+        ----------
+        key : int
+            Code pygame de la touche appuyée.
+        """
+        if key == pygame.K_q or key == pygame.K_a:
+            self.model.change_car_choice(1, -1)
+        elif key == pygame.K_d:
+            self.model.change_car_choice(1, 1)
+        elif key == pygame.K_LEFT:
+            self.model.change_car_choice(2, -1)
+        elif key == pygame.K_RIGHT:
+            self.model.change_car_choice(2, 1)
+        elif key == pygame.K_RETURN:
+            self.model.start_race(self.model.selected_index)
+        elif key == pygame.K_ESCAPE:
+            self.model.state = GameState.SELECTION
 
     def handle_racing_key(self, key: int) -> None:
         """

@@ -43,8 +43,11 @@ QWERTY.
 Menus :
 
 - menu principal : Entrée pour jouer, Échap pour quitter ;
-- choix du circuit : flèches du haut et du bas, Entrée pour lancer la
-  course, Échap pour revenir au menu ;
+- choix du circuit : flèches du haut et du bas, Entrée pour valider,
+  Échap pour revenir au menu ;
+- choix des voitures : Q / D pour le joueur 1, flèches gauche / droite
+  pour le joueur 2, Entrée pour lancer la course, Échap pour revenir au
+  choix du circuit ;
 - pendant la course : Échap pour revenir au menu ;
 - fin de course : Entrée ou Échap pour revenir au menu.
 
@@ -65,6 +68,8 @@ Menus :
 - Les cases de boost (B) donnent une poussée pendant une seconde.
 - Le dérapage est automatique : il commence quand un virage demande plus
   d'adhérence que le terrain ne peut en donner.
+- Chaque joueur choisit sa voiture : équilibrée, rapide (plus de vitesse,
+  mais elle tourne large) ou agile (elle tourne serré, mais va moins vite).
 
 ## Organisation du code
 

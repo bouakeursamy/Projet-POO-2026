@@ -3,7 +3,8 @@ import pygame
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE, CAR_WIDTH, CAR_HEIGHT,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
-    CAR_COLORS, COLOR_BLOCK_TEXT, GameState
+    CAR_COLORS, COLOR_BLOCK_TEXT, COLOR_CAR_WINDOW, COLOR_CAR_STRIPE,
+    GameState
 )
 from model.car import Car
 from model.road_tile import RoadTile
@@ -23,6 +24,8 @@ class GameView:
             self._draw_menu(model)
         elif model.state == GameState.SELECTION:
             self._draw_selection(model)
+        elif model.state == GameState.CAR_SELECTION:
+            self._draw_car_selection(model)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
         elif model.state == GameState.FINISHED:
@@ -80,12 +83,83 @@ class GameView:
         color : tuple[int, int, int]
             Couleur de la voiture.
         """
-        surf = pygame.Surface((CAR_HEIGHT, CAR_WIDTH), pygame.SRCALPHA)
-        pygame.draw.rect(surf, color, (0, 0, CAR_HEIGHT, CAR_WIDTH),
-                         border_radius=5)
+        surf = self._build_car_image(car.name, color)
         rotated = pygame.transform.rotate(surf, math.degrees(car.angle))
         rect = rotated.get_rect(center=(int(car.x), int(car.y)))
         self.screen.blit(rotated, rect)
+
+    def _build_car_image(self, name: str,
+                         color: tuple[int, int, int]) -> pygame.Surface:
+        """Dessine une voiture qui pointe vers la droite, selon son modèle.
+
+        Parameters
+        ----------
+        name : str
+            Nom du modèle : « Équilibrée », « Rapide » ou « Agile ».
+        color : tuple[int, int, int]
+            Couleur du joueur.
+
+        Returns
+        -------
+        pygame.Surface
+            Image de la voiture, sur un fond transparent.
+        """
+        surf = pygame.Surface((CAR_HEIGHT, CAR_WIDTH), pygame.SRCALPHA)
+        pygame.draw.rect(surf, color, (0, 0, CAR_HEIGHT, CAR_WIDTH),
+                         border_radius=5)
+        if name == "Rapide":
+            # une bande de course sur toute la longueur et un aileron
+            stripe_y = CAR_WIDTH // 2 - 2
+            pygame.draw.rect(surf, COLOR_CAR_STRIPE,
+                             (0, stripe_y, CAR_HEIGHT, 4))
+            pygame.draw.rect(surf, COLOR_CAR_WINDOW, (0, 0, 4, CAR_WIDTH))
+        elif name == "Agile":
+            # un rond blanc sur le toit
+            center = (CAR_HEIGHT // 3, CAR_WIDTH // 2)
+            pygame.draw.circle(surf, COLOR_CAR_STRIPE, center,
+                               CAR_WIDTH // 4)
+        # le pare-brise, vers l'avant de la voiture (à droite)
+        window = (CAR_HEIGHT * 3 // 5, 3, CAR_HEIGHT // 6, CAR_WIDTH - 6)
+        pygame.draw.rect(surf, COLOR_CAR_WINDOW, window, border_radius=2)
+        return surf
+
+    def _draw_car_selection(self, model: GameModel) -> None:
+        """Dessine le choix de la voiture de chaque joueur.
+
+        Parameters
+        ----------
+        model : GameModel
+            Modèle du jeu.
+        """
+        descriptions = ["Bonne partout",
+                        "Très rapide, mais tourne large",
+                        "Tourne serré, mais moins rapide"]
+        keys = ["Q / D", "Flèches gauche / droite"]
+        cx = WINDOW_WIDTH // 2
+        title = self.font.render("Choisis ta voiture", True, COLOR_ACCENT)
+        self.screen.blit(title, title.get_rect(center=(cx, 100)))
+
+        for i in range(2):
+            x = WINDOW_WIDTH // 4 + i * WINDOW_WIDTH // 2
+            choice = model.car_choices[i]
+            name = model.car_model_names[choice]
+            header = self.font.render(f"Joueur {i + 1} ({keys[i]})", True,
+                                      CAR_COLORS[i])
+            self.screen.blit(header, header.get_rect(center=(x, 200)))
+
+            image = self._build_car_image(name, CAR_COLORS[i])
+            image = pygame.transform.scale(image,
+                                           (CAR_HEIGHT * 3, CAR_WIDTH * 3))
+            self.screen.blit(image, image.get_rect(center=(x, 320)))
+
+            label = self.font.render(f"< {name} >", True, COLOR_TEXT)
+            self.screen.blit(label, label.get_rect(center=(x, 430)))
+            text = self.font.render(descriptions[choice], True, COLOR_TEXT)
+            self.screen.blit(text, text.get_rect(center=(x, 470)))
+
+        hint = self.font.render("Entrée : lancer la course   Échap : retour",
+                                True, COLOR_TEXT)
+        self.screen.blit(hint, hint.get_rect(center=(cx, 620)))
 
     def _draw_tile(self, tile: RoadTile) -> None:
         """Dessine une case et écrit la lettre de son bloc.
