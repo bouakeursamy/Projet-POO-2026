@@ -1,4 +1,5 @@
 import math
+from pathlib import Path
 import pygame
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE, CAR_WIDTH, CAR_HEIGHT,
@@ -15,6 +16,23 @@ class GameView:
 
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
+        # Charger l'image de fond du menu
+        image_path = (
+            Path(__file__).resolve().parents[1]
+            / "assets"
+            / "menu_background.png"
+        )
+
+        self.menu_background = pygame.image.load(
+            str(image_path)
+        ).convert()
+
+        # Adapter l'image aux dimensions de la fenêtre
+        self.menu_background = pygame.transform.smoothscale(
+            self.menu_background,
+            self.screen.get_size()
+        )
+
         self.font = pygame.font.SysFont("Arial", 24)
         self.big_font = pygame.font.SysFont("Arial", 110, bold=True)
 
@@ -40,6 +58,7 @@ class GameView:
         model : GameModel
             Modèle du jeu.
         """
+        self.screen.blit(self.menu_background, (0, 0))
         cx = WINDOW_WIDTH // 2
 
         title_surf = self.font.render(
@@ -131,6 +150,7 @@ class GameView:
         model : GameModel
             Modèle du jeu.
         """
+        self.screen.blit(self.menu_background, (0, 0))
         descriptions = ["Bonne partout",
                         "Très rapide, mais tourne large",
                         "Tourne serré, mais moins rapide"]
@@ -188,6 +208,7 @@ class GameView:
         model : GameModel
             Modèle du jeu.
         """
+        self.screen.blit(self.menu_background, (0, 0))
         cx = WINDOW_WIDTH // 2
         title = self.font.render("Choisis un circuit", True, COLOR_ACCENT)
         self.screen.blit(title, title.get_rect(center=(cx, 120)))
