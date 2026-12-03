@@ -1,4 +1,5 @@
 import math
+import random
 from model.finish_line import FinishLine
 from pathlib import Path
 import pygame
@@ -6,7 +7,8 @@ from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE, CAR_WIDTH, CAR_HEIGHT,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
     CAR_COLORS, COLOR_BLOCK_TEXT, COLOR_CAR_WINDOW, COLOR_CAR_STRIPE,
-    GameState
+    COLOR_GOLD, COLOR_CHECKER, CONFETTI_COLORS, CONFETTI_COUNT,
+    CONFETTI_SPEED, GameState
 )
 from model.car import Car
 from model.road_tile import RoadTile
@@ -36,6 +38,12 @@ class GameView:
 
         self.font = pygame.font.SysFont("Arial", 24)
         self.big_font = pygame.font.SysFont("Arial", 110, bold=True)
+        self.checker = self._build_checker()
+        self.confetti = []
+        for i in range(CONFETTI_COUNT):
+            x = random.randint(0, WINDOW_WIDTH)
+            y = random.randint(0, WINDOW_HEIGHT)
+            self.confetti.append((x, y))
 
     def draw(self, model: GameModel) -> None:
         self.screen.fill(COLOR_BG)
@@ -270,6 +278,11 @@ class GameView:
         """
         cx = WINDOW_WIDTH // 2
         winner = model.race.winner
+        self._draw_finish_background()
+        car = model.cars[winner - 1]
+        image = self._build_car_image(car.name, CAR_COLORS[winner - 1])
+        image = pygame.transform.scale(image, (CAR_HEIGHT * 4, CAR_WIDTH * 4))
+        self.screen.blit(image, image.get_rect(center=(cx, 160)))
         title = self.font.render(f"Le joueur {winner} a gagné !", True,
                                  CAR_COLORS[winner - 1])
         self.screen.blit(title, title.get_rect(center=(cx, 300)))
@@ -277,6 +290,35 @@ class GameView:
         hint = self.font.render("Entrée ou Échap : retour au menu", True,
                                 COLOR_TEXT)
         self.screen.blit(hint, hint.get_rect(center=(cx, 400)))
+
+    def _build_checker(self) -> pygame.Surface:
+        """Dessine un damier noir et blanc de la taille de la fenêtre.
+
+        Returns
+        -------
+        pygame.Surface
+            Image du damier.
+        """
+        surf = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
+        for row in range(WINDOW_HEIGHT // TILE_SIZE + 1):
+            for col in range(WINDOW_WIDTH // TILE_SIZE + 1):
+                color = COLOR_CHECKER[(row + col) % 2]
+                rect = (col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+                pygame.draw.rect(surf, color, rect)
+        return surf
+
+    def _draw_finish_background(self) -> None:
+        """Dessine le damier, les confettis qui tombent et le cadre doré."""
+        self.screen.blit(self.checker, (0, 0))
+        fall = pygame.time.get_ticks() / 1000 * CONFETTI_SPEED
+        for i, (x, y) in enumerate(self.confetti):
+            color = CONFETTI_COLORS[i % len(CONFETTI_COLORS)]
+            new_y = (y + fall) % WINDOW_HEIGHT
+            pygame.draw.rect(self.screen, color, (x, new_y, 8, 14))
+        frame = pygame.Rect(0, 0, 520, 400)
+        frame.center = (WINDOW_WIDTH // 2, 240)
+        pygame.draw.rect(self.screen, COLOR_PANEL, frame, border_radius=16)
+        pygame.draw.rect(self.screen, COLOR_GOLD, frame, 4, border_radius=16)
 
     def _draw_timer(self, model: GameModel, label: str,
                     center: tuple[int, int]) -> None:
