@@ -1,4 +1,5 @@
 import math
+from model.finish_line import FinishLine
 from pathlib import Path
 import pygame
 from constants import (
@@ -192,6 +193,22 @@ class GameView:
         rect = pygame.Rect(tile.col * TILE_SIZE, tile.row * TILE_SIZE,
                            TILE_SIZE, TILE_SIZE)
         self.screen.blit(tile.get_sprite(TILE_SIZE), rect)
+
+        # Afficher un damier à la place de la lettre L
+        if isinstance(tile.block, FinishLine):
+            taille = TILE_SIZE // 4
+
+            for ligne in range(4):
+                for colonne in range(4):
+                    couleur = (255, 255, 255) if (ligne + colonne) % 2 == 0 else (0, 0, 0)
+
+                    x = rect.x + colonne * taille
+                    y = rect.y + ligne * taille
+
+                    pygame.draw.rect(self.screen, couleur, (x, y, taille, taille))
+
+            return
+
         if tile.block is None or tile.block.letter == "B":
             return
         label = tile.block.letter
