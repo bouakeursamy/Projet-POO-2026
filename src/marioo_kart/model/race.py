@@ -1,8 +1,8 @@
 class Race:
-    """Gère les tours, les checkpoints et le vainqueur."""
+    """Gère les tours, les checkpoints, le chronomètre et le vainqueur."""
 
     def __init__(self) -> None:
-        """Initialise les informations de la course."""
+        """Initialise les informations des deux joueurs et de la course."""
         self.laps: list[int] = [0, 0]
         self.checkpoints: list[int] = [0, 0]
         self.total_laps: int = 3
@@ -12,12 +12,12 @@ class Race:
 
     def update(self, dt: float) -> None:
         """
-        Met à jour la durée de la course.
+        Met à jour le chronomètre tant que la course n'est pas terminée.
 
         Parameters
         ----------
         dt : float
-            Temps écoulé en secondes.
+            Temps écoulé depuis la dernière mise à jour, en secondes.
         """
         if self.winner is None:
             self.elapsed_time += dt
@@ -27,7 +27,16 @@ class Race:
         player: int,
         checkpoint_number: int
     ) -> None:
-        """Valide un checkpoint franchi dans le bon ordre."""
+        """
+        Valide un checkpoint uniquement s'il est franchi dans le bon ordre.
+
+        Parameters
+        ----------
+        player : int
+            Numéro du joueur (1 ou 2).
+        checkpoint_number : int
+            Numéro du checkpoint franchi.
+        """
         if self.winner is not None:
             return
 
@@ -37,7 +46,17 @@ class Race:
             self.checkpoints[index] += 1
 
     def pass_finish_line(self, player: int) -> None:
-        """Compte un tour après les quatre checkpoints."""
+        """
+        Valide un tour si les quatre checkpoints ont été franchis.
+
+        Réinitialise les checkpoints après chaque tour valide.
+        Déclare le joueur vainqueur lorsqu'il termine trois tours.
+
+        Parameters
+        ----------
+        player : int
+            Numéro du joueur qui franchit la ligne d'arrivée (1 ou 2).
+        """
         if self.winner is not None:
             return
 

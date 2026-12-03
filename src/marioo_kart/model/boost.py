@@ -1,6 +1,6 @@
 class Boost:
-    """Représente une zone d'accélération du circuit."""
+    """Représente un bloc qui augmente temporairement l'accélération."""
 
     def __init__(self) -> None:
-        """Initialise le bloc d'accélération."""
+        """Initialise le bloc avec la lettre B."""
         self.letter = "B"

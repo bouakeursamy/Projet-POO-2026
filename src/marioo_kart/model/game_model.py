@@ -299,7 +299,7 @@ class GameModel:
                     terrain = Void()
 
                 # Zone de glace
-                #elif 5 <= row_idx <= 6 and 1 <= col_idx <= 3:
+                elif 5 <= row_idx <= 6 and 1 <= col_idx <= 3:
                     terrain = Ice()
 
                 # Zone de terre sur la partie inférieure
@@ -597,8 +597,14 @@ class GameModel:
                 return
                 
     def respawn_at_checkpoint(self, player: int) -> None:
-        """Replace un joueur à son dernier checkpoint validé."""
+        """
+        Replace une voiture au dernier checkpoint validé.
 
+        Parameters
+        ----------
+        player : int
+            Numéro du joueur à replacer (1 ou 2).
+        """
         if self.state != GameState.RACING or self.circuit is None:
             return
 
