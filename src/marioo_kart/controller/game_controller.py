@@ -118,6 +118,10 @@ class GameController:
         """
         if key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
+        elif key == pygame.K_e:
+            self.model.respawn_at_checkpoint(1)
+        elif key == pygame.K_RSHIFT:
+            self.model.respawn_at_checkpoint(2)
 
     def handle_finished_key(self, key: int) -> None:
         """
