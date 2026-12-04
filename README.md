@@ -14,13 +14,10 @@ git clone https://github.com/bouakeursamy/Projet-POO-2026.git
 cd Projet-POO-2026
 pip install virtualenv
 virtualenv venv
-source venv/bin/activate        # Linux et macOS
 source venv/Scripts/activate    # Windows (Git Bash)
 pip install -r requirements.txt
 ```
 
-Sur Linux, si `pip install virtualenv` est refusé, installer plutôt le
-paquet du système : `sudo apt install python3-virtualenv`.
 
 ## Lancer le jeu
 
@@ -36,9 +33,11 @@ python src/marioo_kart/main.py
 | Freiner / reculer   | S                        | Flèche du bas            |
 | Tourner à gauche    | Q ou A                   | Flèche gauche            |
 | Tourner à droite    | D                        | Flèche droite            |
+| Revenir au dernier checkpoint | E              | Maj droite               |
 
 Les deux lettres (Z et W, Q et A) permettent de jouer en AZERTY comme en
 QWERTY.
+
 
 Menus :
 
@@ -70,6 +69,13 @@ Menus :
   d'adhérence que le terrain ne peut en donner.
 - Chaque joueur choisit sa voiture : équilibrée, rapide (plus de vitesse,
   mais elle tourne large) ou agile (elle tourne serré, mais va moins vite).
+- Trois circuits sont proposés, avec des murs, des trous et des zones de
+  glace, de terre et d'herbe.
+- Les murs sont infranchissables : une voiture qui les touche s'arrête.
+- Un compte à rebours de 3 secondes précède le départ, puis un chronomètre
+  mesure la durée de la course.
+- Pendant la course, le haut de l'écran affiche le tour en cours et les
+  checkpoints validés de chaque joueur.
 
 ## Organisation du code
 
@@ -91,4 +97,17 @@ Le code suit le patron MVC, dans `src/marioo_kart/` :
 - `constants.py` : les réglages (taille de la fenêtre, constantes de la
   voiture, couleurs).
 
+## Déclaration d'utilisation de l'IA
+
+- Pour la phase de conception : oui, aide à préparer le plan général du
+  projet et à répartir les tâches entre les trois membres.
+- Pour écrire du code : oui, aide à écrire certaines parties du code
+  (notamment la physique de la voiture, les collisions avec les murs,
+  l'écran de choix de la voiture et certains éléments esthétiques)
+- Pour le débogage : oui, aide à trouver et corriger des bugs, et à
+  résoudre des conflits de fusion Git.
+- Pour les éléments graphiques : oui, aide à concevoir certains éléments
+  de l'interface.
+- Pour écrire des commentaires et des docstrings : oui, aide à rédiger
+  les docstrings.
 
