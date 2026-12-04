@@ -30,6 +30,17 @@ class GameView:
             str(image_path)
         ).convert()
 
+        # Charger les aperçus des trois circuits
+        assets_dir = Path(__file__).resolve().parents[1] / "assets"
+
+        self.circuit_previews = []
+
+        for numero in range(1, 4):
+            image_path = assets_dir / f"circuit{numero}_preview.png"
+            image = pygame.image.load(str(image_path)).convert()
+            image = pygame.transform.smoothscale(image, (480, 360))
+            self.circuit_previews.append(image)
+
         # Adapter l'image aux dimensions de la fenêtre
         self.menu_background = pygame.transform.smoothscale(
             self.menu_background,
@@ -224,9 +235,10 @@ class GameView:
             label = label + str(tile.block.number)
         text = self.font.render(label, True, COLOR_BLOCK_TEXT)
         self.screen.blit(text, text.get_rect(center=rect.center))
-
+ 
     def _draw_selection(self, model: GameModel) -> None:
-        """Dessine la liste des circuits, le circuit choisi en surbrillance.
+        """
+        Affiche les circuits et l'aperçu du circuit sélectionné.
 
         Parameters
         ----------
@@ -234,18 +246,53 @@ class GameView:
             Modèle du jeu.
         """
         self.screen.blit(self.menu_background, (0, 0))
+
         cx = WINDOW_WIDTH // 2
-        title = self.font.render("Choisis un circuit", True, COLOR_ACCENT)
-        self.screen.blit(title, title.get_rect(center=(cx, 120)))
+
+        # Titre du menu
+        title = self.font.render(
+            "Choisis un circuit", True, COLOR_ACCENT
+        )
+        self.screen.blit(
+            title, title.get_rect(center=(cx, 120))
+        )
+
+        # Liste des circuits à gauche
         for i, name in enumerate(model.circuit_names):
             selected = i == model.selected_index
             color = COLOR_ACCENT if selected else COLOR_TEXT
             border = COLOR_ACCENT if selected else COLOR_PANEL_BORDER
-            rect = pygame.Rect(cx - 160, 220 + i * 80, 320, 50)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
-            pygame.draw.rect(self.screen, border, rect, 2, border_radius=8)
+
+            rect = pygame.Rect(60, 220 + i * 80, 280, 50)
+
+            pygame.draw.rect(
+                self.screen, COLOR_PANEL, rect, border_radius=8
+            )
+            pygame.draw.rect(
+                self.screen, border, rect, 2, border_radius=8
+            )
+
             text = self.font.render(name, True, color)
-            self.screen.blit(text, text.get_rect(center=rect.center))
+            self.screen.blit(
+                text, text.get_rect(center=rect.center)
+            )
+
+        # Afficher l'aperçu du circuit sélectionné à droite
+        preview = self.circuit_previews[model.selected_index]
+
+        preview_rect = preview.get_rect(
+            center=(WINDOW_WIDTH * 3 // 4, WINDOW_HEIGHT // 2 + 15)
+        )
+
+        pygame.draw.rect(
+            self.screen,
+            COLOR_ACCENT,
+            preview_rect.inflate(12, 12),
+            3,
+            border_radius=8
+        )
+
+        self.screen.blit(preview, preview_rect)
 
     def _draw_race_info(self, model: GameModel) -> None:
         """Affiche les tours et les checkpoints des deux joueurs.
