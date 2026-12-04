@@ -49,9 +49,9 @@ class GameModel:
         self.last_checkpoint_angles: list[float] = [0.0, 0.0]
 
         self.circuit_names: list[str] = [
-            "Circuit 1",
-            "Circuit 2",
-            "Circuit 3"
+            "Circuit 1 (easy)",
+            "Circuit 2 (medium)",
+            "Circuit 3 (hard)"
         ]
         self.selected_index: int = 0
         # Modèle de voiture choisi par chaque joueur, indice dans
