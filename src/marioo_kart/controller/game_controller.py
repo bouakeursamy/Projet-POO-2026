@@ -13,7 +13,10 @@ from controller.input_handler import InputHandler
 class GameController:
 
     def __init__(self):
-        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        # SCALED agrandit l'image quand on agrandit la fenêtre, sans changer
+        # les coordonnées du jeu ; RESIZABLE autorise ce redimensionnement
+        self.screen = pygame.display.set_mode(
+            (WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SCALED | pygame.RESIZABLE)
         self.clock = pygame.time.Clock()
         self.model = GameModel()
         self.view = GameView(self.screen)

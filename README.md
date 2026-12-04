@@ -25,6 +25,9 @@ pip install -r requirements.txt
 python src/marioo_kart/main.py
 ```
 
+La fenêtre peut être agrandie (bouton « agrandir » ou en étirant ses
+bords) : l'image du jeu s'adapte à la nouvelle taille.
+
 ## Commandes
 
 | Action              | Joueur 1 (voiture rouge) | Joueur 2 (voiture bleue) |
