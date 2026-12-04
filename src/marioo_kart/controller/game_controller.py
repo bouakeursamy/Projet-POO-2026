@@ -11,6 +11,7 @@ from controller.input_handler import InputHandler
 
 
 class GameController:
+    """Coordonne les entrées clavier, le modèle et la vue du jeu."""
 
     def __init__(self):
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -175,9 +176,11 @@ class GameController:
             car.turn_right()
 
     def render(self) -> None:
+        """Demande à la vue de dessiner l'état actuel du jeu."""
         self.view.draw(self.model)
 
     def quit(self) -> None:
+        """Arrête la boucle, ferme Pygame et termine le programme."""
         self.running = False
         pygame.quit()
         sys.exit()

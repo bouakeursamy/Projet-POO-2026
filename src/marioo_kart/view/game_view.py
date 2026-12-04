@@ -16,8 +16,16 @@ from model.game_model import GameModel
 
 
 class GameView:
+    """Dessine les différents écrans du jeu avec Pygame."""
 
     def __init__(self, screen: pygame.Surface):
+        """Prépare la fenêtre, les images, les polices et les décorations.
+
+        Parameters
+        ----------
+        screen : pygame.Surface
+            Surface principale dans laquelle le jeu est dessiné.
+        """
         self.screen = screen
         # Charger l'image de fond du menu
         image_path = (
@@ -57,6 +65,13 @@ class GameView:
             self.confetti.append((x, y))
 
     def draw(self, model: GameModel) -> None:
+        """Affiche l'écran correspondant à l'état actuel du jeu.
+
+        Parameters
+        ----------
+        model : GameModel
+            Modèle contenant l'état et les données de la partie.
+        """
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
             self._draw_menu(model)
@@ -98,7 +113,13 @@ class GameView:
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
     def _draw_racing(self, model: GameModel) -> None:
+        """Dessine le circuit, les voitures et les informations de course.
 
+        Parameters
+        ----------
+        model : GameModel
+            Modèle contenant le circuit et les voitures des joueurs.
+        """
         for row in model.circuit.grid:
             for tile in row:
                 self._draw_tile(tile)
